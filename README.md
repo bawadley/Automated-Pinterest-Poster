@@ -751,3 +751,13 @@ git pull origin master
 # Force static content
 .\.venv\Scripts\python.exe run_tip_pin.py --content-type tip --vertical honda --static
 ```
+
+## Affiliate creative optimization (Phase 1)
+
+The affiliate tab defaults to local preview only. Select a content style or auto (stable hash buckets approximate 40% direct, 40% project, 20% educational over many listings; not a quota). Three branded image templates use the original listing photo without cropping. Product titles use seller listing text rather than assumed fitment or diameter; project and educational copy is intentionally conservative. Preview JPEG and JSON files appear in output/pin_images. No Pinterest browser or history write occurs in preview mode. Existing publishing is unchanged and should only be used with appropriate platform authorization.
+
+```powershell
+.\.venv\Scripts\python.exe run_best_pin.py --vertical 3d --count 3 --content-style auto --preview-only
+```
+
+Analytics, availability rechecks, inventory expansion, scheduling and approved API publishing remain future phases.

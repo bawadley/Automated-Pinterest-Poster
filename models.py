@@ -30,3 +30,5 @@ class PinDraft:
     image_path: str
     board_name: str
     topics: list[str] = field(default_factory=list)
+    content_style: str = ""
+    image_template: str = ""

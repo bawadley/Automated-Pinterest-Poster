@@ -47,6 +47,8 @@ def parse_args():
         action="store_true",
         help="List enabled search categories and exit without calling eBay.",
     )
+    parser.add_argument("--content-style", choices=["auto", "direct", "project", "educational"], default="auto")
+    parser.add_argument("--preview-only", action="store_true", help="Prepare local drafts without opening Pinterest or marking history.")
     return parser.parse_args()
 
 
@@ -191,6 +193,7 @@ def main():
             board_name=cfg["pinterest"]["board_name"],
             board_map=cfg.get("pinterest_boards", {}),
             score_info=score_info,
+            content_style=args.content_style,
         )
 
         print("Pinterest draft ready.")
@@ -199,6 +202,17 @@ def main():
         print(f"Image: {draft.image_path}")
         print(f"Board: {draft.board_name}")
         print(f"Topic tags: {', '.join(draft.topics)}")
+
+        print(f"Content style: {draft.content_style}")
+        print(f"Image template: {draft.image_template}")
+        if args.preview_only:
+            import json
+            from dataclasses import asdict
+            from pathlib import Path
+            metadata_path = Path(draft.image_path).with_suffix(".json")
+            metadata_path.write_text(json.dumps({"draft": asdict(draft), "product": product.to_dict()}, ensure_ascii=False, indent=2), encoding="utf-8")
+            print(f"Local preview metadata: {metadata_path}")
+            continue
 
         print("\nOpening Pinterest browser and populating the Pin form...")
         publisher = PinterestBrowserPublisher(cfg["pinterest"])

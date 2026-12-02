@@ -212,11 +212,16 @@ class PinterestAutomationGUI:
             width=8,
         ).grid(row=2, column=1, sticky="w", pady=6)
 
+        self.affiliate_style = tk.StringVar(value="auto")
+        ttk.Label(grid, text="Content style:").grid(row=3, column=0, sticky="w", pady=6)
+        ttk.Combobox(grid, textvariable=self.affiliate_style, values=["auto", "direct", "project", "educational"], state="readonly", width=18).grid(row=3, column=1, sticky="w")
+        self.affiliate_preview = tk.BooleanVar(value=True)
+        ttk.Checkbutton(grid, text="Local preview only (no Pinterest browser)", variable=self.affiliate_preview).grid(row=4, column=0, columnspan=3, sticky="w")
         ttk.Button(
             grid,
             text="Run Affiliate Pins",
             command=self.run_affiliate,
-        ).grid(row=3, column=0, columnspan=2, sticky="w", pady=(14, 4))
+        ).grid(row=5, column=0, columnspan=2, sticky="w", pady=(14, 4))
 
         ttk.Label(
             grid,
@@ -225,7 +230,7 @@ class PinterestAutomationGUI:
                 "cooldown, and Pinterest publishing pipeline."
             ),
             wraplength=780,
-        ).grid(row=4, column=0, columnspan=4, sticky="w", pady=(4, 0))
+        ).grid(row=6, column=0, columnspan=4, sticky="w", pady=(4, 0))
 
         self._refresh_affiliate_categories()
 
@@ -424,7 +429,7 @@ class PinterestAutomationGUI:
         )
 
     def run_affiliate(self):
-        if not self._confirm_live_mode():
+        if not self.affiliate_preview.get() and not self._confirm_live_mode():
             return
 
         try:
@@ -445,6 +450,10 @@ class PinterestAutomationGUI:
             "--count",
             str(count),
         ]
+
+        command.extend(["--content-style", self.affiliate_style.get()])
+        if self.affiliate_preview.get():
+            command.append("--preview-only")
 
         category = self.affiliate_category.get()
         if category and category != "All categories in vertical":

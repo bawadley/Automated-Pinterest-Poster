@@ -4,6 +4,7 @@ import requests
 
 from models import PinDraft
 from image_utils import prepare_pinterest_image
+from affiliate_creative import choose_style, choose_template, copy_for, render_product
 
 
 AFFILIATE_DISCLOSURE = (
@@ -361,14 +362,14 @@ def resolve_board_name(product, default_board="", board_map=None) -> str:
     return fallback_board
 
 
-def download_product_image(product, output_dir="output/pin_images"):
+def download_product_image(product, output_dir="output/pin_images", headline=None, style=None, template=None):
     if not product.image_url:
         raise RuntimeError("Selected product has no image URL.")
 
     out_dir = Path(output_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    safe_id = product.legacy_item_id or "product"
+    safe_id = re.sub(r"[^a-zA-Z0-9_-]", "_", product.legacy_item_id or product.item_id or "product")
     raw_path = out_dir / f"{safe_id}_raw.jpg"
 
     response = requests.get(product.image_url, timeout=30)
@@ -376,6 +377,10 @@ def download_product_image(product, output_dir="output/pin_images"):
     raw_path.write_bytes(response.content)
 
     final_path = out_dir / f"{safe_id}_pinterest.jpg"
+
+    if headline and style and template:
+        final_path = out_dir / f"{safe_id}_{style}_{template}.jpg"
+        return render_product(raw_path, final_path, headline, style, template)
 
     return prepare_pinterest_image(
         raw_path,
@@ -385,14 +390,19 @@ def download_product_image(product, output_dir="output/pin_images"):
     )
 
 
-def build_pin_draft(product, board_name="", board_map=None, score_info=None):
-    image_path = download_product_image(product)
-
+def build_pin_draft(product, board_name="", board_map=None, score_info=None, content_style="auto"):
+    item_id = product.item_id or product.legacy_item_id
+    style = choose_style(item_id) if content_style == "auto" else content_style
+    template = choose_template(item_id)
+    title, description = copy_for(product, style)
+    image_path = download_product_image(product, headline=title, style=style, template=template)
     return PinDraft(
-        title=build_seo_title(product),
-        description=build_description(product, score_info=score_info),
+        title=title,
+        description=description,
         affiliate_url=product.affiliate_url,
         image_path=image_path,
         board_name=resolve_board_name(product, board_name, board_map=board_map),
         topics=build_topic_tags(product),
+        content_style=style,
+        image_template=template,
     )
